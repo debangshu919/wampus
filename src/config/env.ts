@@ -4,6 +4,14 @@ import { z } from "zod";
 const EnvSchema = z.object({
   // Discord
   DISCORD_TOKEN: z.string().min(1),
+  LOG_WEBHOOK_URL: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().url().optional(),
+  ),
+  GUILD_JOIN_WEBHOOK_URL: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().url().optional(),
+  ),
   /** Test guild where slash commands are registered immediately in development. */
   DEV_GUILD_ID: z.preprocess(
     (value) => (value === "" ? undefined : value),

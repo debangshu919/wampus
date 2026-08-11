@@ -2,8 +2,10 @@ import "dotenv/config";
 import {
   ActivityType,
   Client,
+  EmbedBuilder,
   GatewayIntentBits,
   MessageFlags,
+  WebhookClient,
 } from "discord.js";
 import { render } from "oh-my-logo";
 import { botConfig } from "./config/bot.js";
@@ -27,6 +29,10 @@ const client = new Client({
     GatewayIntentBits.MessageContent, // privileged — must be enabled in Dev Portal
   ],
 });
+
+const guildJoinWebhook = env.GUILD_JOIN_WEBHOOK_URL
+  ? new WebhookClient({ url: env.GUILD_JOIN_WEBHOOK_URL })
+  : null;
 
 let isShuttingDown = false;
 const activeOperations = new Set<Promise<unknown>>();
@@ -56,6 +62,28 @@ client.once("clientReady", async (c) => {
   } catch (error) {
     log.error("[Commands] Registration failed.", error);
   }
+});
+
+client.on("guildCreate", (guild) => {
+  if (!guildJoinWebhook) return;
+
+  const embed = new EmbedBuilder()
+    .setColor(0x57f287)
+    .setTitle("Joined a new server")
+    .setDescription(`**${guild.name}**`)
+    .addFields({
+      name: "Members",
+      value: guild.memberCount.toLocaleString(),
+      inline: true,
+    })
+    .setTimestamp();
+
+  const iconUrl = guild.iconURL({ size: 256 });
+  if (iconUrl) embed.setThumbnail(iconUrl);
+
+  void guildJoinWebhook.send({ embeds: [embed] }).catch((error: unknown) => {
+    console.error("[Guild join] Failed to send webhook event:", error);
+  });
 });
 
 const messageHandler = handleMessageCreate(client);
