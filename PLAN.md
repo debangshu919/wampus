@@ -297,3 +297,8 @@ All agent inputs/outputs validated with **zod**.
 - **Reply-chain-only memory:** natural, privacy-friendly, no extra storage.
 - **Env-driven provider swap:** every LLM call reads base URL + key from env, so
   switching providers never requires code changes.
+- **Discord operational webhooks:** info, warn, and error logs can be sent as
+  colored embeds through `LOG_WEBHOOK_URL`; debug logs remain console-only.
+  Server joins can be sent through `GUILD_JOIN_WEBHOOK_URL` with the server icon,
+  member count, name, and timestamp. Both webhooks are optional and delivery
+  failures must not affect bot operation.
