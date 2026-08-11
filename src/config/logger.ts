@@ -1,3 +1,4 @@
+import { mkdirSync } from "node:fs";
 import { inspect } from "node:util";
 import chalk from "chalk";
 import { EmbedBuilder, WebhookClient } from "discord.js";
@@ -24,17 +25,51 @@ const logWebhook = env.LOG_WEBHOOK_URL
   ? new WebhookClient({ url: env.LOG_WEBHOOK_URL })
   : null;
 
+mkdirSync("logs", { recursive: true });
+
+const fileFormat = (level: LogLevel) =>
+  winston.format.combine(
+    winston.format((info) => (info.level === level ? info : false))(),
+    winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
+    winston.format.printf(({ level: currentLevel, message, timestamp }) => {
+      return `${timestamp} ${currentLevel.toUpperCase().padEnd(5)} ${message}`;
+    }),
+  );
+
 const winstonLogger = winston.createLogger({
   level: env.LOG_LEVEL,
-  format: winston.format.combine(
-    winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
-    winston.format.printf(({ level, message, timestamp }) => {
-      const normalizedLevel = level as LogLevel;
-      const label = level.toUpperCase().padEnd(5);
-      return `${chalk.dim(timestamp)} ${levelColors[normalizedLevel](label)} ${message}`;
+  transports: [
+    new winston.transports.Console({
+      format: winston.format.combine(
+        winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
+        winston.format.printf(({ level, message, timestamp }) => {
+          const normalizedLevel = level as LogLevel;
+          const label = level.toUpperCase().padEnd(5);
+          return `${chalk.dim(timestamp)} ${levelColors[normalizedLevel](label)} ${message}`;
+        }),
+      ),
     }),
-  ),
-  transports: [new winston.transports.Console()],
+    new winston.transports.File({
+      filename: "logs/debug.log",
+      level: "debug",
+      format: fileFormat("debug"),
+    }),
+    new winston.transports.File({
+      filename: "logs/app.log",
+      level: "info",
+      format: fileFormat("info"),
+    }),
+    new winston.transports.File({
+      filename: "logs/warn.log",
+      level: "warn",
+      format: fileFormat("warn"),
+    }),
+    new winston.transports.File({
+      filename: "logs/error.log",
+      level: "error",
+      format: fileFormat("error"),
+    }),
+  ],
 });
 
 function formatArg(value: unknown): string {
