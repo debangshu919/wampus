@@ -1,0 +1,92 @@
+bot:
+  name: Wampus
+  description: "A conversational Discord bot built for one thing: answering questions right where you ask them. Tag @Wampus in any conversation and it reads the thread before replying with a context-aware answer."
+  developer:
+    - username: "chromavisionmusic"
+      userid: 1063860912173359114
+  version: "0.1.0"
+  color: "#5865F2"
+  footer: "Made with ❤️ using discord.js"
+  status: online
+  statusText: "Tag me to ask a question | v0.1.0"
+  links:
+    invite:
+      url: "https://discord.com/oauth2/authorize?client_id=1437119238279135282&permissions=274878024704&integration_type=0&scope=bot"
+      emoji:
+        id: "1536645084852912149"
+        name: "wampus_invite"
+        animated: false
+    server:
+      url: "https://discord.gg/moonmaiden"
+      emoji:
+        id: "1536645273218981958"
+        name: "wampus_discord"
+        animated: false
+    website:
+      url: "https://youtu.be/dQw4w9WgXcQ"
+      emoji:
+        id: "1536645462143270963"
+        name: "wampus_globe"
+        animated: false
+
+commands:
+  about:
+    description: "Learn more about Wampus and see live bot statistics."
+    subcommands: []
+  help:
+    description: "Show available commands and usage examples."
+    subcommands: []
+  premium:
+    description: "Manage Wampus premium access."
+    subcommands:
+      - name: status
+        description: "View your premium status and this server's premium status."
+        syntax: "/premium status"
+        usageExamples:
+          - "/premium status"
+      - name: set
+        description: "Set a user's premium status."
+        syntax: "/premium set <user> <enabled>"
+        developer: true
+        usageExamples:
+          - "/premium set user:@Alex enabled:true"
+          - "/premium set user:@Alex enabled:false"
+  config:
+    description: "Configure Wampus in this server."
+    administrator: true
+    subcommands:
+      - name: show
+        description: "Show this server's settings."
+        syntax: "/config show"
+        usageExamples:
+          - "/config show"
+      - name: enable
+        description: "Enable Wampus in this server."
+        syntax: "/config enable"
+        usageExamples:
+          - "/config enable"
+      - name: disable
+        description: "Disable Wampus in this server."
+        syntax: "/config disable"
+        usageExamples:
+          - "/config disable"
+      - name: channel-add
+        description: "Allow Wampus in a channel."
+        syntax: "/config channel-add <channel>"
+        usageExamples:
+          - "/config channel-add channel:#wampus"
+      - name: channel-remove
+        description: "Remove a channel restriction."
+        syntax: "/config channel-remove <channel>"
+        usageExamples:
+          - "/config channel-remove channel:#wampus"
+      - name: persona-set
+        description: "Set a server-specific persona."
+        syntax: "/config persona-set <text>"
+        usageExamples:
+          - "/config persona-set text:Be concise and casual"
+      - name: persona-clear
+        description: "Remove the server-specific persona."
+        syntax: "/config persona-clear"
+        usageExamples:
+          - "/config persona-clear"

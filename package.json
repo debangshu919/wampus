@@ -1,0 +1,43 @@
+{
+  "name": "wampus",
+  "version": "0.1.0",
+  "description": "A conversational Discord bot built for one thing: answering questions right where you ask them. Tag @Wampus in any conversation and it reads the thread before replying with a context-aware answer.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "build": "tsc",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome ci .",
+    "format": "biome format --write .",
+    "lint:fix": "biome check --write ."
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.6",
+    "@neondatabase/serverless": "^1.1.0",
+    "@tavily/core": "^0.7.6",
+    "ai": "^7.0.28",
+    "chalk": "^6.0.0",
+    "discord.js": "^14.27.0",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.2",
+    "oh-my-logo": "^0.5.0",
+    "openai": "latest",
+    "winston": "^3.19.0",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.4",
+    "@types/node": "^26.1.1",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2"
+  }
+}

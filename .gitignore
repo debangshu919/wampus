@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env*
+*.env.local
+!.env.example
+drizzle/*.sql
+drizzle/meta/
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
