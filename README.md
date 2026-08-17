@@ -42,7 +42,7 @@ The bot does not maintain a separate persistent conversation memory. Its convers
 
 - TypeScript and Node.js 20+
 - Discord.js 14
-- Vercel AI SDK with `@ai-sdk/openai-compatible`
+- LangChain with `@langchain/openai` and LangGraph with `@langchain/langgraph`
 - Zod for agent input and output validation
 - Neon Postgres and Drizzle ORM
 - Tavily web search
@@ -188,15 +188,15 @@ src/
     intake.ts                     # Reply-chain traversal and image collection
     format.ts                     # Plain replies and length fallback
     commands/                     # Slash commands
-  pipeline/
-    orchestrator.ts               # Fixed pipeline execution
-    guardrailAgent.ts             # Input safety screening
-    routerAgent.ts                # Intent and request classification
+  agent/
+    graph.ts                      # LangGraph pipeline execution
+    guardrail.ts                  # Input safety screening
+    router.ts                     # Intent and request classification
     contextRetrieval.ts           # Candidate context retrieval
-    contextSelector.ts             # Relevant-context selection
-    answerAgent.ts                # Grounded response generation
-    imageBranch.ts                # Premium image generation
-  llm/                            # Provider-agnostic model factory
+    selector.ts                    # Relevant-context selection
+    answer.ts                     # Grounded response generation
+    image.ts                      # Premium image generation
+    imagePrompt.ts                # Image prompt generation
   tools/                          # Tavily and image-provider integrations
   db/                             # Drizzle schema, client, and repositories
   types/                          # Zod schemas for agent contracts

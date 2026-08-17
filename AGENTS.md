@@ -8,7 +8,7 @@
 4. **Retrieval & Selector** use index-based candidate filtering (resolved ID-vs-index mismatch).
 5. **Tavily** executes web searches.
 6. **Answer** responds in casual human tone.
-7. **Model Factory** in `aiClient.ts` has robust compatibility for providers that do not natively support structured outputs (such as Nebius/vLLM) via `supportsStructuredOutputs: false` auto-detection and custom JSON-extraction middleware.
+7. **LangGraph** runs the complete pipeline with conditional clarification and image branches.
 
 **`PLAN.md` is the source of truth** for architecture and decisions; read it before
 writing code, and keep it in sync when decisions change.
@@ -30,16 +30,15 @@ src/
     events/messageCreate.ts       # trigger detection + pipeline entry point
     intake.ts                     # Phase 0 — reply-chain walker, image collect
     format.ts                     # plain reply sender + chunking fallback
-  pipeline/
-    orchestrator.ts               # phases 0 → 6 fixed sequence
-    guardrailAgent.ts             # Phase 0.5 — input safety screen (fail-open)
-    routerAgent.ts                # Phase 1 — intent + flags + vision
+  agent/
+    graph.ts                      # LangGraph orchestration and branches
+    guardrail.ts                  # Phase 0.5 — input safety screen (fail-open)
+    router.ts                     # Phase 1 — intent + flags + vision
     contextRetrieval.ts           # Phase 2 — deterministic 50-msg window
-    contextSelector.ts            # Phase 3 — LLM relevance filter
-    answerAgent.ts                # Phase 5 — grounded answer + vision
-    imageBranch.ts                # premium image gen branch
-  llm/
-    aiClient.ts                   # per-agent provider factory
+    selector.ts                   # Phase 3 — LLM relevance filter
+    answer.ts                     # Phase 5 — grounded answer + vision
+    image.ts                      # premium image gen branch
+    imagePrompt.ts                # image prompt agent
   tools/
     tavily.ts                     # Tavily web search wrapper
     imageClient.ts                # gpt-image-1 client + ImageProvider
@@ -58,8 +57,8 @@ src/
 - **LLM access is OpenAI-compatible only.** Never hardcode a provider. Every agent
   reads `MODEL` / `BASE_URL` / `API_KEY` from env (per-agent, falling back to
   global `LLM_*`) so providers swap by env alone.
-- **Orchestration:** Vercel AI SDK (`@ai-sdk/openai-compatible`) + a thin custom
-  orchestrator. No LangGraph/CrewAI/Autogen.
+- **Orchestration:** LangChain (`@langchain/openai`) + LangGraph
+  (`@langchain/langgraph`). No CrewAI/Autogen.
 - **DB:** Neon Postgres + Drizzle (`drizzle-orm/neon-http`). No other ORM/driver.
 - **Relevance = LLM Selector agent.** No vector DB / embeddings.
 - **Memory = Discord reply-chain only.** No persistent conversation store.
@@ -72,15 +71,15 @@ src/
 | Package | Version |
 |---|---|
 | discord.js | ^14.27.0 |
-| ai (Vercel AI SDK) | ^7.0.28 |
-| @ai-sdk/openai-compatible | ^3.0.6 |
+| @langchain/openai | ^1.5.8 |
+| @langchain/langgraph | ^1.4.10 |
 | drizzle-orm | ^0.45.2 |
 | @neondatabase/serverless | ^1.1.0 |
 | zod | ^4.4.3 |
 | typescript | ^7.0.2 |
 
 > ⚠️ **Zod 4** is a breaking change from Zod 3 — all schemas use the Zod 4 API.
-> ⚠️ **AI SDK v7** is a major release — use `generateObject`/`generateText` from `ai`, not `ai/core`.
+> ⚠️ LangChain structured outputs use `withStructuredOutput` and the shared Zod schemas.
 > ⚠️ **TypeScript 7** uses the new Go compiler — `tsx` 4.23.1 handles runtime execution correctly.
 
 ## Answer style (enforced in Answer agent prompt)
@@ -99,7 +98,6 @@ fabricate messages/users/facts.
   endpoint — add it to `package.json` if it's not pulled in as a transitive dep.
 
 ## Next milestones
-2. **Intake hardening** — per-guild channel allow/deny config wired from DB.
-8. **Neon + Drizzle migrations** — verified and run.
-9. **Image branch** — premium gate + gpt-image-1 client integration.
-10. **Hardening** — rate limits, error handling, cost logging, per-guild config.
+1. **Neon + Drizzle migrations** — verify deployment against the target database.
+2. **Hardening** — retries, timeouts, output guardrails, and richer cost logging.
+3. **Operational testing** — exercise text, vision, web-search, clarification, and image branches in Discord.
