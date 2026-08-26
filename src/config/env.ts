@@ -23,6 +23,10 @@ const EnvSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),
   RATE_LIMIT_WINDOW_SEC: z.coerce.number().int().positive().default(60),
   IMAGE_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(2),
+  DISABLE_GUARDRAIL: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
 
   // Global LLM fallback
   LLM_BASE_URL: z.string().url(),

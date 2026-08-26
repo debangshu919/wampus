@@ -1,10 +1,10 @@
 import type { Client, Message } from "discord.js";
+import { runAgentGraph } from "../../agent/graph.js";
 import { botConfig } from "../../config/bot.js";
 import { env } from "../../config/env.js";
 import { log } from "../../config/logger.js";
 import { getCachedGuildConfig } from "../../db/repositories/guildConfig.js";
 import { upsertUser } from "../../db/repositories/users.js";
-import { runPipeline } from "../../pipeline/orchestrator.js";
 import { intake } from "../intake.js";
 import { RateLimiter } from "../rateLimit.js";
 
@@ -87,7 +87,7 @@ export function handleMessageCreate(client: Client) {
         );
       }
       const intakeResult = await intake(message, client);
-      await runPipeline(message, intakeResult);
+      await runAgentGraph(message, intakeResult);
     } catch (err) {
       log.error("Pipeline error:", err);
       await message.reply(
