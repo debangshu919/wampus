@@ -4,11 +4,11 @@ bot:
   developer:
     - username: "chromavisionmusic"
       userid: 1063860912173359114
-  version: "0.1.0"
+  version: "0.2.0"
   color: "#5865F2"
   footer: "Made with ❤️ using discord.js"
   status: online
-  statusText: "Tag me to ask a question | v0.1.0"
+  statusText: "Tag me to ask a question | v0.2.0"
   links:
     invite:
       url: "https://discord.com/oauth2/authorize?client_id=1437119238279135282&permissions=274878024704&integration_type=0&scope=bot"

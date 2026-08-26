@@ -1,6 +1,6 @@
 {
   "name": "wampus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A conversational Discord bot built for one thing: answering questions right where you ask them. Tag @Wampus in any conversation and it reads the thread before replying with a context-aware answer.",
   "type": "module",
   "engines": {
