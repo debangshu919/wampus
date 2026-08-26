@@ -18,10 +18,10 @@ clarifying question.
 
 - **Language:** TypeScript, Node 20+, ESM
 - **Bot:** discord.js v14 (intents: `Guilds`, `GuildMessages`, `MessageContent`)
-- **Orchestration:** Vercel AI SDK (`@ai-sdk/openai-compatible`) + a thin custom orchestrator
+- **Orchestration:** LangChain (`@langchain/openai`) + LangGraph (`@langchain/langgraph`)
 - **LLM access:** OpenAI-compatible only. Per-agent `MODEL` / `BASE_URL` / `API_KEY`
   env overrides so providers swap by changing base URL + key (zero vendor lock-in).
-- **Web search:** Tavily (wired as an AI SDK tool)
+- **Web search:** Tavily via a deterministic wrapper
 - **DB:** Neon Postgres + Drizzle ORM (`drizzle-orm/neon-http`, `drizzle-kit` migrations)
 - **Images:** `gpt-image-1`, quality `medium`, on its own OpenAI-compatible image client
 - **Vision:** multimodal content parts on the Router + Answer agents
@@ -35,9 +35,9 @@ clarifying question.
 
 ## Provider-agnostic LLM access
 
-Use the Vercel AI SDK's `@ai-sdk/openai-compatible` (equivalently the `openai` SDK)
-configured purely from env. This works unchanged against OpenRouter, xAI, DeepSeek,
-Together, Groq, Fireworks, or a local vLLM.
+Use LangChain's `ChatOpenAI` configured purely from env. This works unchanged against
+OpenAI-compatible providers such as OpenRouter, xAI, DeepSeek, Together, Groq,
+Fireworks, Nebius, or a local vLLM.
 
 Global defaults plus per-agent overrides:
 
@@ -83,7 +83,7 @@ messageCreate
 - Walk `message.reference` upward to build the reply chain (bounded depth ~15).
 - Collect image attachment URLs + embeds (cap ≤ 4, validate content-type).
 
-### Phase 0.5 — Input Guardrail Agent (cheapest tier, `generateObject`)
+### Phase 0.5 — Input Guardrail Agent (cheapest tier, structured output)
 Screens the trigger message + reply chain before any downstream LLM or paid
 tool call runs. Output:
 
@@ -107,7 +107,7 @@ tool call runs. Output:
 - Text-only; image content moderation is delegated to the image provider.
 - (Future, not built: output guardrail, strike counters, per-guild strictness.)
 
-### Phase 1 — Router / Intent Agent (cheap + vision, `generateObject`)
+### Phase 1 — Router / Intent Agent (cheap + vision, structured output)
 Single structured-output call over the user's message + reply-chain summary +
 trigger image(s). Output:
 
@@ -135,7 +135,7 @@ Runs only if `needsChannelContext`. Gathers **candidates**, not the final set:
 - Explicitly referenced/quoted messages and attachments.
 - Normalize each to `{ id, author, ts, content, hasImage, isReplyChain }`.
 
-### Phase 3 — Context Selector Agent (cheap, `generateObject`)
+### Phase 3 — Context Selector Agent (cheap, structured output)
 The "relevant context only" core. Input: `contextQuery` + numbered candidates.
 Output: relevant message IDs + one-line rationale. Rules:
 - Prefer reply-chain messages.
@@ -151,7 +151,7 @@ Output: relevant message IDs + one-line rationale. Rules:
 - Optionally fetch content of user-posted links / attachments.
 - Results kept as **internal evidence only** (no sources shown to users).
 
-### Phase 5 — Answer Agent (strong + vision, `generateText`)
+### Phase 5 — Answer Agent (strong + vision, plain text)
 Tightly scoped prompt: rewritten question + curated relevant messages + relevant
 images + web evidence. System rules:
 - Answer only from provided context + evidence.
@@ -246,17 +246,15 @@ src/
     events/messageCreate.ts
     intake.ts              # trigger detection, reply-chain walker, image collection
     format.ts              # single-reply send, overrun fallback
-  pipeline/
-    orchestrator.ts        # runs phases 0 → 6
-    guardrailAgent.ts      # Phase 0.5 — input safety screen
-    routerAgent.ts         # Phase 1
-    contextRetrieval.ts    # Phase 2
-    contextSelector.ts     # Phase 3
-    answerAgent.ts         # Phase 5
-    imageBranch.ts         # premium image gen
-  llm/
-    aiClient.ts            # per-agent provider factory (base URL + key)
-    models.ts              # model-per-agent mapping
+  agent/
+    graph.ts               # LangGraph phases 0.5 → 6 and branches
+    guardrail.ts           # Phase 0.5 — input safety screen
+    router.ts              # Phase 1
+    contextRetrieval.ts    # Phase 2 deterministic retrieval
+    selector.ts             # Phase 3 relevance selector
+    answer.ts              # Phase 5 grounded answer
+    image.ts               # premium image generation
+    imagePrompt.ts         # image prompt agent
   tools/
     tavily.ts
     imageClient.ts         # gpt-image-1 client + ImageProvider interface
@@ -273,14 +271,15 @@ All agent inputs/outputs validated with **zod**.
 
 1. Scaffold — TS/ESM project, discord.js login, `.env`, `@mention → echo`.
 2. Intake — trigger detection, reply-chain walker, image collection, typing.
-3. AI SDK provider factory (per-agent env config) + zod schemas.
+3. LangChain model factory (per-agent env config) + zod schemas.
 4. Router agent — intent classification + clarification short-circuit + vision.
 5. Context retrieval (50-msg window) + selector agent (relevance core).
 6. Answer agent + human-tone prompt + formatter.
 7. Tavily tool integration.
 8. Neon + Drizzle schema/migrations + users repo.
 9. Image branch — premium gate + gpt-image-1.
-10. Hardening — rate limits, error handling, cost logging in `usage_events`,
+10. LangGraph migration — graph orchestration and Discord integration.
+11. Hardening — rate limits, error handling, cost logging in `usage_events`,
     per-guild config.
 
 ---
