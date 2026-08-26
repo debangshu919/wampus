@@ -75,6 +75,11 @@ export type AgentGraphState = typeof GraphState.State;
 async function guardrailNode(
   state: AgentGraphState,
 ): Promise<Partial<AgentGraphState>> {
+  if (env.DISABLE_GUARDRAIL) {
+    log.warn("[Guardrail] Disabled by DISABLE_GUARDRAIL.");
+    return { guardrail: null };
+  }
+
   const result = await guardrailAgent(state.intake).catch((error: unknown) => {
     log.warn("[Guardrail] Call failed; failing open.", error);
     return null;
